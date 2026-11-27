@@ -7,9 +7,13 @@ import java.awt.FontMetrics;
 import java.awt.Graphics;
 import java.awt.Graphics2D;
 import java.awt.RenderingHints;
+import java.awt.image.BufferedImage;
+import java.io.IOException;
+import javax.imageio.ImageIO;
 
 import javax.swing.JPanel;
 
+import fr.polytech.jeu.model.Decor;
 import fr.polytech.jeu.model.Element;
 import fr.polytech.jeu.model.Grille;
 import fr.polytech.jeu.model.Joueur;
@@ -31,12 +35,53 @@ public class PanneauJeu extends JPanel {
 
     private static final Font POLICE_LETTRE = new Font(Font.MONOSPACED, Font.BOLD, TAILLE_CASE * 6 / 10);
 
+    private static final Color COULEUR_BOT = new Color(180, 120, 255);
+
     private final Model model;
+
+    // ---- Images chargées une seule fois ----
+    private BufferedImage imgJ;
+    private BufferedImage imgP;
+    private BufferedImage imgMur; // pour "#"
+    private BufferedImage imgF;
+    private BufferedImage imgT;
+    private BufferedImage imgN;
+    private BufferedImage imgR;
+    private BufferedImage imgB;
 
     public PanneauJeu(Model model) {
         this.model = model;
         setPreferredSize(new Dimension(800, 600));
         setBackground(FOND);
+        chargerImages();
+    }
+
+    /**
+     * Charge toutes les images en mémoire au démarrage du panneau.
+     */
+    private void chargerImages() {
+        imgJ = chargerUneImage("/assets/J.png");
+        imgP = chargerUneImage("/assets/P.png");
+        imgMur = chargerUneImage("/assets/Mur.png"); // ou "/assets/#.png" selon le nom de ton fichier
+        imgF = chargerUneImage("/assets/F.png");
+        imgT = chargerUneImage("/assets/T.png");
+        imgN = chargerUneImage("/assets/N.png");
+        imgR = chargerUneImage("/assets/R.png");
+        imgB = chargerUneImage("/assets/B.png");
+    }
+
+    private BufferedImage chargerUneImage(String chemin) {
+        try {
+            var stream = getClass().getResourceAsStream(chemin);
+            if (stream != null) {
+                return ImageIO.read(stream);
+            } else {
+                System.err.println("Image introuvable : " + chemin);
+            }
+        } catch (IOException e) {
+            e.printStackTrace();
+        }
+        return null;
     }
 
     @Override
@@ -67,9 +112,47 @@ public class PanneauJeu extends JPanel {
                 }
             }
         }
+        dessinerInterface(g2, joueur);
         if (model.estPartieGagnee()) {
             g2.setColor(Color.WHITE);
             g2.drawString("Vous avez atteint le rêve le plus profond !", 20, 30);
+        }
+    }
+
+    private static final Color LUEUR = new Color(170, 220, 255, 200);
+    private static final Font POLICE_INTERFACE = new Font(Font.SANS_SERIF, Font.BOLD, 14);
+
+    /** Liseré lumineux au-dessus des branches/nuages quand la capacité est active. */
+    private void dessinerLueur(Graphics2D g, Element e, int px, int py) {
+        if (model.getJoueur().estMarcheDesRevesActive()
+                && e instanceof Decor && ((Decor) e).getType().estPlateforme()) {
+            g.setColor(LUEUR);
+            g.fillRect(px + 2, py, TAILLE_CASE - 4, 3);
+        }
+    }
+
+    /** État de la capacité + bulle de dialogue du bot. */
+    private void dessinerInterface(Graphics2D g, Joueur joueur) {
+        g.setFont(POLICE_INTERFACE);
+        if (joueur.possedeMarcheDesReves()) {
+            boolean active = joueur.estMarcheDesRevesActive();
+            g.setColor(active ? LUEUR : Color.GRAY);
+            g.drawString("Marche des rêves : " + (active ? "ACTIVE" : "inactive") + "  [A]", 20, getHeight() - 20);
+        }
+
+        String texte = model.getMessage();
+        if (texte == null && model.botProche() != null) {
+            texte = "[E] Parler";
+        }
+        if (texte != null) {
+            FontMetrics fm = g.getFontMetrics();
+            int largeur = Math.min(fm.stringWidth(texte) + 20, getWidth() - 20);
+            int x = (getWidth() - largeur) / 2;
+            int y = 50;
+            g.setColor(new Color(0, 0, 0, 180));
+            g.fillRoundRect(x, y, largeur, fm.getHeight() + 12, 12, 12);
+            g.setColor(Color.WHITE);
+            g.drawString(texte, x + 10, y + 6 + fm.getAscent());
         }
     }
 
@@ -116,32 +199,42 @@ public class PanneauJeu extends JPanel {
                 dessinerFormBasiqueLvl2(g, e, px, py);
                 break;
             case 2:
+                dessinerFormBasiqueLvl3(g, e, px, py);
                 break;
+            case 3:
             case 4:
-                break;
             case 5:
-                break;
             case 6:
-                break;
             case 7:
-                break;
-
             default:
+                dessinerFormBasiqueLvl3(g, e, px, py);
                 break;
         }
-
+        dessinerLueur(g, e, px, py);
     }
-
+    
     private Color couleurDe(Element e) {
-        if (e instanceof Joueur) {
-            return new Color(230, 90, 90);
-        } else if (e instanceof Porte) {
-            return new Color(255, 255, 20);
+        switch (e.toString()) {
+            case "J":
+                return new Color(230, 90, 90);   // Rouge
+            case "P":
+                return new Color(255, 255, 20);  // Jaune
+            case "#":
+                return Color.BLACK;              // Noir
+            case "F":
+                return Color.GREEN;              // Vert
+            case "T":
+                return new Color(137, 81, 41);   // Marron
+            case "N":
+                return Color.WHITE;              // Blanc
+            case "R":
+                return new Color(85, 85, 85);    // Gris
+            case "B":
+                return COULEUR_BOT;              // Violet
+            default:
+                return Color.WHITE;
         }
-        return Color.WHITE;
     }
-
-
 
     private void dessinerFormBasiqueLvl2(Graphics2D g, Element e, int px, int py) {
         switch (e.toString()) {
@@ -173,6 +266,10 @@ public class PanneauJeu extends JPanel {
                 g.setColor(new Color(85, 85, 85));
                 g.fillRect(px + 5, py + 5, TAILLE_CASE - 10, TAILLE_CASE - 10);
                 break;
+            case "B":
+                g.setColor(COULEUR_BOT);
+                g.fillOval(px + 5, py + 5, TAILLE_CASE - 10, TAILLE_CASE - 10);
+                break;
             default:
                 g.setColor(Color.WHITE);
                 g.drawRect(px + 5, py + 5, TAILLE_CASE - 10, TAILLE_CASE - 10);
@@ -180,6 +277,76 @@ public class PanneauJeu extends JPanel {
         }
     }
 
+    private void dessinerFormBasiqueLvl3(Graphics2D g, Element e, int px, int py) {
+        switch (e.toString()) {
+            case "J":
+                if (imgJ != null) {
+                    g.drawImage(imgJ, px, py, TAILLE_CASE, TAILLE_CASE, null);
+                } else {
+                    g.setColor(new Color(230, 90, 90));
+                    g.fillOval(px + 5, py + 5, TAILLE_CASE - 10, TAILLE_CASE - 10);
+                }
+                break;
+            case "P":
+                if (imgP != null) {
+                    g.drawImage(imgP, px, py, TAILLE_CASE, TAILLE_CASE, null);
+                } else {
+                    g.setColor(new Color(255, 255, 20));
+                    g.fillRect(px + 5, py + 5, TAILLE_CASE - 10, TAILLE_CASE - 10);
+                }
+                break;
+            case "#":
+                if (imgMur != null) {
+                    g.drawImage(imgMur, px, py, TAILLE_CASE, TAILLE_CASE, null);
+                } else {
+                    g.setColor(Color.BLACK);
+                    g.fillRect(px + 5, py + 5, TAILLE_CASE - 10, TAILLE_CASE - 10);
+                }
+                break;
+            case "F":
+                if (imgF != null) {
+                    g.drawImage(imgF, px, py, TAILLE_CASE, TAILLE_CASE, null);
+                } else {
+                    g.setColor(Color.GREEN);
+                    g.fillRect(px + 5, py + 5, TAILLE_CASE - 10, TAILLE_CASE - 10);
+                }
+                break;
+            case "T":
+                if (imgT != null) {
+                    g.drawImage(imgT, px, py, TAILLE_CASE, TAILLE_CASE, null);
+                } else {
+                    g.setColor(new Color(137, 81, 41)); // Marron corrigé ici
+                    g.fillRect(px + 5, py + 5, TAILLE_CASE - 10, TAILLE_CASE - 10);
+                }
+                break;
+            case "N":
+                if (imgN != null) {
+                    g.drawImage(imgN, px, py, TAILLE_CASE, TAILLE_CASE, null);
+                } else {
+                    g.setColor(Color.WHITE);
+                    g.fillRect(px + 5, py + 5, TAILLE_CASE - 10, TAILLE_CASE - 10);
+                }
+                break;
+            case "R":
+                if (imgR != null) {
+                    g.drawImage(imgR, px, py, TAILLE_CASE, TAILLE_CASE, null);
+                } else {
+                    g.setColor(new Color(85, 85, 85));
+                    g.fillRect(px + 5, py + 5, TAILLE_CASE - 10, TAILLE_CASE - 10);
+                }
+                break;
+            case "B":
+                if (imgB != null) {
+                    g.drawImage(imgB, px, py, TAILLE_CASE, TAILLE_CASE, null);
+                } else {
+                    g.setColor(COULEUR_BOT);
+                    g.fillOval(px + 5, py + 5, TAILLE_CASE - 10, TAILLE_CASE - 10);
+                }
+                break;
+            default:
+                g.setColor(Color.WHITE);
+                g.drawRect(px + 5, py + 5, TAILLE_CASE - 10, TAILLE_CASE - 10);
+                break;
+        }
+    }
 }
-
-

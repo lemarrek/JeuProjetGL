@@ -8,6 +8,10 @@ public class Joueur extends Personnage {
     private int monteeRestante = 0; 
     public static final int HAUTEUR_SAUT = 2;
 
+    /** Capacité donnée par le bot : marcher sur les branches et les nuages. */
+    private boolean possedeMarcheDesReves = false;
+    private boolean marcheDesRevesActive = false;
+
     public Joueur(int x, int y) {
         super(x, y, VIE_INITIALE);
     }
@@ -34,6 +38,27 @@ public class Joueur extends Personnage {
 
     public EtatJoueur getEtat(){
         return etat;
+    }
+
+    public boolean possedeMarcheDesReves() {
+        return possedeMarcheDesReves;
+    }
+
+    public boolean estMarcheDesRevesActive() {
+        return possedeMarcheDesReves && marcheDesRevesActive;
+    }
+
+    /** Appelé par le bot : le joueur reçoit la capacité, activée d'office. */
+    void obtenirMarcheDesReves() {
+        possedeMarcheDesReves = true;
+        marcheDesRevesActive = true;
+    }
+
+    /** Active / désactive la capacité (si le joueur la possède). */
+    void basculerMarcheDesReves() {
+        if (possedeMarcheDesReves) {
+            marcheDesRevesActive = !marcheDesRevesActive;
+        }
     }
 
     @Override

@@ -53,6 +53,14 @@ public class Controleur implements KeyListener {
                 break;
             
             
+            case KeyEvent.VK_E:
+                model.interagir(); // parler au bot
+                break;
+
+            case KeyEvent.VK_A:
+                model.basculerCapacite(); // marche des rêves on/off
+                break;
+
             case KeyEvent.VK_D:
             case KeyEvent.VK_RIGHT:
                 model.deplacerJoueur(Direction.DROITE);

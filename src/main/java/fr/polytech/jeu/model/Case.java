@@ -33,6 +33,16 @@ public class Case {
         return false;
     }
 
+    /** Vrai si la case contient une branche ou un nuage (praticable avec la marche des rêves). */
+    public boolean estPlateforme() {
+        for (Element e : elements) {
+            if (e instanceof Decor && ((Decor) e).getType().estPlateforme()) {
+                return true;
+            }
+        }
+        return false;
+    }
+
     public boolean contient(Class<? extends Element> type) {
         for (Element e : elements) {
             if (type.isInstance(e)) {

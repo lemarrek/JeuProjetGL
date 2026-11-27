@@ -43,6 +43,18 @@ public class Grille {
         return !estDansLaGrille(x, y) || getCase(x, y).estBloquante();
     }
 
+    /**
+     * Peut-on se tenir debout sur la case (x, y) ? Toujours sur un élément
+     * bloquant ; sur une branche ou un nuage seulement si la marche des rêves
+     * est active.
+     */
+    public boolean peutPorter(int x, int y, boolean marcheDesReves) {
+        if (estBloquante(x, y)) {
+            return true;
+        }
+        return marcheDesReves && getCase(x, y).estPlateforme();
+    }
+
     public void ajouter(Element e) {
         getCase(e.getX(), e.getY()).ajouter(e);
     }

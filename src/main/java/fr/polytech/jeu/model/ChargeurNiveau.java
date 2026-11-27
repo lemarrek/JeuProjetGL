@@ -61,6 +61,7 @@ public final class ChargeurNiveau {
                 return null; // case vide
             case 'J': return new Joueur(x, y);
             case 'P': return new Porte(x, y);
+            case 'B': return new Bot(x, y);
             default:
                 TypeDecor decor = TypeDecor.depuisSymbole(c);
                 if (decor != null) {

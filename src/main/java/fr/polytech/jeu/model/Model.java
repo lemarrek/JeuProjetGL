@@ -7,7 +7,8 @@ public class Model {
 
     private static final String[] NIVEAUX = {
         "/maps/map1.txt",
-        "/maps/map2.txt"
+        "/maps/map2.txt",
+        "/maps/map3.txt"
     };
 
     private Grille grille;
@@ -15,6 +16,7 @@ public class Model {
     private Porte porte;
     private int profondeur;
     private boolean partieGagnee;
+    private String message; // réplique du bot affichée à l'écran (null = rien)
     private final List<Observateur> observateurs = new ArrayList<>();
 
     public Model() {
@@ -41,6 +43,7 @@ public class Model {
         this.grille = ChargeurNiveau.charger(chemin);
         this.joueur = grille.trouver(Joueur.class).get(0);
         this.porte = grille.trouver(Porte.class).get(0);
+        this.message = null;
         notifierObservateurs();
     }
 
@@ -66,6 +69,37 @@ public class Model {
 
 
 
+    /** Parler au bot le plus proche (s'il y en a un à côté du joueur). */
+    public void interagir() {
+        if (partieGagnee) {
+            return;
+        }
+        Bot bot = botProche();
+        if (bot != null) {
+            message = bot.interagir(joueur);
+            notifierObservateurs();
+        }
+    }
+
+    /** Active / désactive la marche des rêves. */
+    public void basculerCapacite() {
+        if (partieGagnee || !joueur.possedeMarcheDesReves()) {
+            return;
+        }
+        joueur.basculerMarcheDesReves();
+        notifierObservateurs();
+    }
+
+    /** Le bot à côté du joueur, ou null s'il n'y en a pas. */
+    public Bot botProche() {
+        for (Bot bot : grille.trouver(Bot.class)) {
+            if (bot.estProcheDe(joueur)) {
+                return bot;
+            }
+        }
+        return null;
+    }
+
     public void tic() {
         if (partieGagnee) {
             return;
@@ -83,8 +117,9 @@ public class Model {
                 break;
 
             case EN_CHUTE:
-                if (!essayerDeplacer(0, 1)) {
-                    joueur.setEtat(EtatJoueur.AU_SOL); // quelque chose sous les pieds : atterrissage
+                // quelque chose sous les pieds (sol, ou branche/nuage avec la capacité) : atterrissage
+                if (estAuSol() || !essayerDeplacer(0, 1)) {
+                    joueur.setEtat(EtatJoueur.AU_SOL);
                 }
                 break;
 
@@ -94,11 +129,21 @@ public class Model {
                 }
                 break;
         }
+        // on efface la réplique du bot quand le joueur s'éloigne
+        if (message != null && botProche() == null) {
+            message = null;
+        }
         notifierObservateurs();
     }
 
     private boolean estAuSol() {
-        return grille.estBloquante(joueur.getX(), joueur.getY() + 1);
+        int x = joueur.getX();
+        int y = joueur.getY();
+        boolean capacite = joueur.estMarcheDesRevesActive();
+        // avec la capacité, on tient aussi DANS une branche/un nuage : ça permet de
+        // s'y accrocher puis de ressauter pour grimper de plateforme en plateforme
+        return grille.peutPorter(x, y + 1, capacite)
+            || (capacite && grille.getCase(x, y).estPlateforme());
     }
 
     private boolean essayerDeplacer(int dx, int dy) {
@@ -133,6 +178,10 @@ public class Model {
 
     public int getProfondeur() {
         return profondeur;
+    }
+
+    public String getMessage() {
+        return message;
     }
 
     public boolean estPartieGagnee() {
