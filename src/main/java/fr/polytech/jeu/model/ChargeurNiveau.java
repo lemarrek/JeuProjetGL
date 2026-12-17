@@ -8,7 +8,17 @@ import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
 import java.util.List;
 
-
+/**
+ * Lit les cartes texte. Légende :
+ * <pre>
+ *  ' ' ou '.' vide        J joueur (exactement un)   P porte (exactement une)
+ *  #  mur / sol           R rocher                   T tronc d'arbre
+ *  F  feuillage           N nuage                    B Guide
+ *  *  fragment            ^ pics                     C checkpoint
+ *  M  cauchemar           = nuage mobile             a / b blocs des couches A / B
+ *  o  pomme (rend un cœur)
+ * </pre>
+ */
 public final class ChargeurNiveau {
 
     private ChargeurNiveau() {
@@ -17,7 +27,7 @@ public final class ChargeurNiveau {
 
     /**
      * Charge un niveau depuis les ressources du projet.
-     * @param chemin 
+     * @param chemin chemin de la ressource, par exemple "/maps/map1.txt"
      */
     public static Grille charger(String chemin) {
         InputStream flux = ChargeurNiveau.class.getResourceAsStream(chemin);
@@ -62,6 +72,11 @@ public final class ChargeurNiveau {
             case 'J': return new Joueur(x, y);
             case 'P': return new Porte(x, y);
             case 'B': return new Bot(x, y);
+            case '*': return new Fragment(x, y);
+            case 'C': return new Checkpoint(x, y);
+            case 'M': return new Cauchemar(x, y);
+            case '=': return new NuageMobile(x, y);
+            case 'o': return new Pomme(x, y);
             default:
                 TypeDecor decor = TypeDecor.depuisSymbole(c);
                 if (decor != null) {
@@ -78,6 +93,7 @@ public final class ChargeurNiveau {
         }
         int largeur = lignes.get(0).length();
         int nbJoueurs = 0;
+        int nbPortes = 0;
         for (int y = 0; y < lignes.size(); y++) {
             String ligne = lignes.get(y);
             if (ligne.length() != largeur) {
@@ -87,11 +103,16 @@ public final class ChargeurNiveau {
             for (char c : ligne.toCharArray()) {
                 if (c == 'J') {
                     nbJoueurs++;
+                } else if (c == 'P') {
+                    nbPortes++;
                 }
             }
         }
         if (nbJoueurs != 1) {
             throw new NiveauInvalideException("Le niveau doit contenir exactement un joueur (J), trouvé : " + nbJoueurs);
+        }
+        if (nbPortes != 1) {
+            throw new NiveauInvalideException("Le niveau doit contenir exactement une porte (P), trouvé : " + nbPortes);
         }
     }
 }

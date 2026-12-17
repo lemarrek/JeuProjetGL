@@ -1,27 +1,25 @@
 package fr.polytech.jeu.model;
 
 /**
- * Personnage non joueur. Quand le joueur lui parle, il lui transmet sa
- * capacité : la "marche des rêves", qui permet de se tenir debout sur les
- * branches (feuilles) et les nuages.
+ * Personnage non joueur. Quand le joueur lui parle, il lui transmet une
+ * capacité (par défaut la « marche des rêves », qui permet de se tenir debout
+ * sur les branches et les nuages), puis donne un conseil.
  */
 public class Bot extends Element {
 
-    private final String nom;
-    private final String message;
-    private final String messageApresDon;
+    private RepliquesGuide repliques = RepliquesGuide.PAR_DEFAUT;
 
     public Bot(int x, int y) {
-        this(x, y, "Guide",
-            "Bienvenue dans le rêve ! Je te confie la marche des rêves : appuie sur A pour marcher sur les branches et les nuages.",
-            "La porte est tout là-haut, au-dessus des nuages... Active ta capacité avec A !");
+        super(x, y);
     }
 
-    public Bot(int x, int y, String nom, String message, String messageApresDon) {
+    public Bot(int x, int y, RepliquesGuide repliques) {
         super(x, y);
-        this.nom = nom;
-        this.message = message;
-        this.messageApresDon = messageApresDon;
+        this.repliques = repliques;
+    }
+
+    void configurer(RepliquesGuide repliques) {
+        this.repliques = repliques;
     }
 
     @Override
@@ -37,23 +35,24 @@ public class Bot extends Element {
 
     /**
      * Le joueur parle au bot : s'il n'a pas encore la capacité, le bot la lui
-     * donne et l'active directement.
+     * donne (et l'active directement).
      * @return la réplique du bot
      */
     public String interagir(Joueur joueur) {
-        if (!joueur.possedeMarcheDesReves()) {
-            joueur.obtenirMarcheDesReves();
-            return nom + " : \"" + message + "\"";
+        Capacite don = repliques.don();
+        if (don != null && !joueur.possede(don)) {
+            joueur.obtenir(don);
+            return repliques.nom() + " : \"" + repliques.message() + "\"";
         }
-        return nom + " : \"" + messageApresDon + "\"";
+        return repliques.nom() + " : \"" + repliques.messageApresDon() + "\"";
     }
 
     public String getNom() {
-        return nom;
+        return repliques.nom();
     }
 
-    public String getMessage() {
-        return message;
+    public Capacite getDon() {
+        return repliques.don();
     }
 
     @Override

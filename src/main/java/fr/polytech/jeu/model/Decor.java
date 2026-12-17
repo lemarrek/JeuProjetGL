@@ -18,6 +18,14 @@ public class Decor extends Element {
     }
 
     @Override
+    public boolean estBloquant(Couche coucheActive) {
+        if (type.getCouche() != null) {
+            return type.getCouche() == coucheActive;
+        }
+        return type.estBloquant();
+    }
+
+    @Override
     public String toString() {
         return String.valueOf(type.getSymbole());
     }

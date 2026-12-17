@@ -8,6 +8,7 @@ public class Grille {
     private final int largeur;
     private final int hauteur;
     private final Case[][] cases;
+    private Couche coucheActive = Couche.A;
 
     public Grille(int largeur, int hauteur) {
         this.largeur = largeur;
@@ -28,6 +29,14 @@ public class Grille {
         return hauteur;
     }
 
+    public Couche getCoucheActive() {
+        return coucheActive;
+    }
+
+    void setCoucheActive(Couche coucheActive) {
+        this.coucheActive = coucheActive;
+    }
+
     public boolean estDansLaGrille(int x, int y) {
         return x >= 0 && x < largeur && y >= 0 && y < hauteur;
     }
@@ -39,20 +48,27 @@ public class Grille {
         return cases[y][x];
     }
 
+    /** Bloquante pour le joueur, compte tenu de la couche active. Hors de la grille : toujours. */
     public boolean estBloquante(int x, int y) {
-        return !estDansLaGrille(x, y) || getCase(x, y).estBloquante();
+        return !estDansLaGrille(x, y) || getCase(x, y).estBloquante(coucheActive);
+    }
+
+    /** Bloquante en ignorant les blocs de couche (pour les ennemis et les nuages mobiles). */
+    public boolean estBloquanteStatique(int x, int y) {
+        return !estDansLaGrille(x, y) || getCase(x, y).estBloquante(null);
     }
 
     /**
      * Peut-on se tenir debout sur la case (x, y) ? Toujours sur un élément
-     * bloquant ; sur une branche ou un nuage seulement si la marche des rêves
-     * est active.
+     * bloquant ou un nuage mobile ; sur une branche ou un nuage seulement si la
+     * marche des rêves est active.
      */
     public boolean peutPorter(int x, int y, boolean marcheDesReves) {
         if (estBloquante(x, y)) {
             return true;
         }
-        return marcheDesReves && getCase(x, y).estPlateforme();
+        Case c = getCase(x, y);
+        return c.contientNuageMobile() || (marcheDesReves && c.estPlateforme());
     }
 
     public void ajouter(Element e) {
@@ -64,6 +80,9 @@ public class Grille {
     }
 
     void deplacer(Element e, int nouveauX, int nouveauY) {
+        if (e.getX() == nouveauX && e.getY() == nouveauY) {
+            return;
+        }
         getCase(e.getX(), e.getY()).retirer(e);
         e.setPosition(nouveauX, nouveauY);
         getCase(nouveauX, nouveauY).ajouter(e);

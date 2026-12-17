@@ -8,8 +8,8 @@
 #     NNNNNN                                   NNNNNNN                             #
 #      NNN                                       NN                                #
 #                                                                                  #
-#         FFF                         FFFF                           FFF           #
+#         FFF                         FFFF          o                FFF           #
 #        FFTFF                      FFFFFFF         RR            FFFFFFFTFF       #
 #          T    R                      TFF         RRRRR               T           #
-# J        T    R          R            T            RRRR              T           P
+# J        T    R     ^    R  ^    o    T     ^^     RRRR     ^^  o    T      ^    P
 ####################################################################################

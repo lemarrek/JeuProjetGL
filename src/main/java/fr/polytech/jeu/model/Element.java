@@ -24,4 +24,13 @@ public abstract class Element {
     }
 
     public abstract boolean estBloquant();
+
+    /**
+     * Bloquant compte tenu de la couche du rêve active. Seuls les blocs de
+     * couche en dépendent ; {@code coucheActive == null} signifie « en ignorant
+     * les blocs de couche » (utilisé pour les ennemis et les nuages mobiles).
+     */
+    public boolean estBloquant(Couche coucheActive) {
+        return estBloquant();
+    }
 }

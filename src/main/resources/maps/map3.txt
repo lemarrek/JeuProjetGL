@@ -11,5 +11,5 @@
 #         FFF                         FFFF                           FFF                           FF T FF         FFFFF                         FFFFF                 ##
 #        FFTFF                      FFFFFFF         RR            FFFFFFFTFF                        F T F         RRRRRRR                      FFFFFTFF                ##
 #          T    R                      TFF         RRRRR               T                              T            T   T         R       RRRR       T                  ##
-# J        T    R          R            T            RRRR              T                              T            T B T        RR       RR         T                  ##
+# J        T    R          R ^^    o    T    ^^^     RRRR              T                              T            T B T    o   RR  ^^^ oRR    C    T   ^^^^^^^^^      ##
 #########################################################################################################################################################################

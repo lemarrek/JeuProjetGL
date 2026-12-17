@@ -1,15 +1,18 @@
 package fr.polytech.jeu.model;
 
+import java.util.Collections;
+import java.util.EnumSet;
+import java.util.Set;
+
 public class Joueur extends Personnage {
-    private static final int VIE_INITIALE = 3;
+    public static final int VIE_INITIALE = 3;
+    public static final int HAUTEUR_SAUT = 2;
 
     private Direction regard = Direction.DROITE;
     private EtatJoueur etat = EtatJoueur.AU_SOL;
-    private int monteeRestante = 0; 
-    public static final int HAUTEUR_SAUT = 2;
+    private int monteeRestante = 0;
 
-    /** Capacité donnée par le bot : marcher sur les branches et les nuages. */
-    private boolean possedeMarcheDesReves = false;
+    private final EnumSet<Capacite> capacites = EnumSet.noneOf(Capacite.class);
     private boolean marcheDesRevesActive = false;
 
     public Joueur(int x, int y) {
@@ -20,11 +23,15 @@ public class Joueur extends Personnage {
         return regard;
     }
 
-    public void setRegard(Direction regard) {
+    void setRegard(Direction regard) {
         this.regard = regard;
     }
 
-    public void setEtat(EtatJoueur etat) {
+    public EtatJoueur getEtat() {
+        return etat;
+    }
+
+    void setEtat(EtatJoueur etat) {
         this.etat = etat;
     }
 
@@ -32,33 +39,66 @@ public class Joueur extends Personnage {
         return monteeRestante;
     }
 
-     void setMonteeRestante(int monteeRestante) {
+    void setMonteeRestante(int monteeRestante) {
         this.monteeRestante = monteeRestante;
     }
 
-    public EtatJoueur getEtat(){
-        return etat;
+    public boolean possede(Capacite capacite) {
+        return capacites.contains(capacite);
+    }
+
+    public Set<Capacite> getCapacites() {
+        return Collections.unmodifiableSet(capacites);
+    }
+
+    /** Le joueur reçoit une capacité ; la marche des rêves est activée d'office. */
+    void obtenir(Capacite capacite) {
+        capacites.add(capacite);
+        if (capacite == Capacite.MARCHE_DES_REVES) {
+            marcheDesRevesActive = true;
+        }
     }
 
     public boolean possedeMarcheDesReves() {
-        return possedeMarcheDesReves;
+        return possede(Capacite.MARCHE_DES_REVES);
     }
 
     public boolean estMarcheDesRevesActive() {
-        return possedeMarcheDesReves && marcheDesRevesActive;
+        return possedeMarcheDesReves() && marcheDesRevesActive;
     }
 
-    /** Appelé par le bot : le joueur reçoit la capacité, activée d'office. */
-    void obtenirMarcheDesReves() {
-        possedeMarcheDesReves = true;
-        marcheDesRevesActive = true;
-    }
-
-    /** Active / désactive la capacité (si le joueur la possède). */
+    /** Active / désactive la marche des rêves (si le joueur la possède). */
     void basculerMarcheDesReves() {
-        if (possedeMarcheDesReves) {
+        if (possedeMarcheDesReves()) {
             marcheDesRevesActive = !marcheDesRevesActive;
         }
+    }
+
+    // ---- utilisés par les instantanés du modèle ----
+
+    int capacitesMasque() {
+        int masque = 0;
+        for (Capacite c : capacites) {
+            masque |= 1 << c.ordinal();
+        }
+        return masque;
+    }
+
+    void setCapacitesMasque(int masque) {
+        capacites.clear();
+        for (Capacite c : Capacite.values()) {
+            if ((masque & (1 << c.ordinal())) != 0) {
+                capacites.add(c);
+            }
+        }
+    }
+
+    boolean marcheDesRevesActiveBrute() {
+        return marcheDesRevesActive;
+    }
+
+    void setMarcheDesRevesActiveBrute(boolean active) {
+        this.marcheDesRevesActive = active;
     }
 
     @Override

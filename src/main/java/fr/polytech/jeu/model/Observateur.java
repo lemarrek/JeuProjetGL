@@ -1,5 +1,5 @@
 package fr.polytech.jeu.model;
 
 public interface Observateur {
-    void miseAJour();
+    void miseAJour(Evenement evenement);
 }

@@ -8,7 +8,7 @@ public class Porte extends Element {
 
     @Override
     public boolean estBloquant() {
-        return false; 
+        return false;
     }
 
     @Override
