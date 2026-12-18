@@ -6,6 +6,7 @@ import java.awt.Font;
 import java.awt.FontMetrics;
 import java.awt.Graphics;
 import java.awt.Graphics2D;
+import java.awt.Image;
 import java.awt.RenderingHints;
 
 import javax.swing.JPanel;
@@ -32,11 +33,13 @@ public class PanneauJeu extends JPanel {
     private static final Font POLICE_LETTRE = new Font(Font.MONOSPACED, Font.BOLD, TAILLE_CASE * 6 / 10);
 
     private final Model model;
+    private final BanqueImages images;
 
     public PanneauJeu(Model model) {
         this.model = model;
         setPreferredSize(new Dimension(800, 600));
         setBackground(FOND);
+        this.images = new BanqueImages();
     }
 
     @Override
@@ -116,6 +119,7 @@ public class PanneauJeu extends JPanel {
                 dessinerFormBasiqueLvl2(g, e, px, py);
                 break;
             case 2:
+                dessinerImage(g, e, px, py);
                 break;
             case 4:
                 break;
@@ -178,6 +182,15 @@ public class PanneauJeu extends JPanel {
                 g.drawRect(px + 5, py + 5, TAILLE_CASE - 10, TAILLE_CASE - 10);
                 break;
         }
+    }
+
+    private void dessinerImage(Graphics2D g, Element e, int px, int py) {
+        Image img = images.get(e.toString());
+        if (img == null) {
+            dessinerFormBasiqueLvl2(g, e, px, py);
+            return;
+        }
+        g.drawImage(img, px, py, TAILLE_CASE, TAILLE_CASE, null); // redimensionnée à la taille d'une case
     }
 
 }

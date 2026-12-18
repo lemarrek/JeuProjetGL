@@ -7,7 +7,8 @@ public class Model {
 
     private static final String[] NIVEAUX = {
         "/maps/map1.txt",
-        "/maps/map2.txt"
+        "/maps/map2.txt",
+        "/maps/map3.txt"
     };
 
     private Grille grille;
@@ -115,7 +116,7 @@ public class Model {
     }
 
     private void descendre() {
-        if (profondeur + 1 < NIVEAUX.length) {
+        if (profondeur < NIVEAUX.length) {
             profondeur++;
             chargerNiveau(NIVEAUX[profondeur]);
         } else {
